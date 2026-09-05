@@ -44,6 +44,7 @@ def ejecutar():
     )
     tutor_id = None
     perro_id = None
+    perro_ids = []
 
     try:
         probar("Repositorio crear tutor de prueba", repositorio_tutores.crearTutor, tutor)
@@ -68,6 +69,7 @@ def ejecutar():
         for candidato in perros:
             if candidato.nombreperro == perro.nombreperro:
                 perro_id = candidato.id
+                perro_ids.append(perro_id)
                 break
 
         if perro_id is None:
@@ -93,13 +95,60 @@ def ejecutar():
         probar("Servicio editar perro", servicio.editarPerro, perro_editado, perro_id)
         probar("Controlador editar perro", controlador.editarPerro, perro_editado, perro_id)
 
+        print("--- CASOS DE AGREGACION PERROS ---")
+        perros_adicionales = [
+            Perro(
+                tutorid=tutor_id,
+                raza="Raza Adicional A",
+                genero="Hembra",
+                nombreperro=f"Perro Adicional A {identificador}",
+                color="Color Adicional A",
+                edad="1",
+                foto="adicional-a.jpg",
+            ),
+            Perro(
+                tutorid=tutor_id,
+                raza="Raza Adicional B",
+                genero="Macho",
+                nombreperro=f"Perro Adicional B {identificador}",
+                color="Color Adicional B",
+                edad="12",
+                foto="adicional-b.jpg",
+            ),
+        ]
+        for perro_adicional in perros_adicionales:
+            probar("Agregacion correcta: crear perro", controlador.crearPerro, perro_adicional)
+            encontrados = probar(
+                "Agregacion correcta: recuperar perro",
+                repositorio.obtenerPerrosTutor,
+                tutor_id,
+            ) or []
+            for encontrado in encontrados:
+                if encontrado.nombreperro == perro_adicional.nombreperro:
+                    perro_ids.append(encontrado.id)
+                    break
+
+        probar(
+            "Agregacion incorrecta: perro sin nombre",
+            lambda: controlador.crearPerro(
+                Perro(
+                    tutorid=tutor_id,
+                    raza="Raza Invalida",
+                    genero="Macho",
+                    color="Color Invalido",
+                    edad="3",
+                    foto="invalido.jpg",
+                )
+            ),
+        )
+
         print("--- LIMIT TESTING PERROS ---")
         probar("Limite perro: buscar id cero", servicio.buscarPerroId, 0)
         probar("Limite perro: filtros vacios", servicio.obtenerPerros, "", "", "", "")
         probar("Limite perro: nombre de 255 caracteres", servicio.obtenerPerros, None, None, "P" * 255, None)
     finally:
-        if perro_id is not None:
-            probar("Repositorio eliminar perro", repositorio.eliminarPerro, perro_id)
+        for id_perro in reversed(list(dict.fromkeys(perro_ids))):
+            probar("Repositorio eliminar perro", repositorio.eliminarPerro, id_perro)
         if tutor_id is not None:
             probar("Repositorio eliminar tutor de prueba", repositorio_tutores.eliminaTutor, tutor_id)
 

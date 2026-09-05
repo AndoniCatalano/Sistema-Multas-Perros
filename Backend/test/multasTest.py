@@ -48,6 +48,7 @@ def ejecutar():
     tutor_id = None
     perro_id = None
     multa_id = None
+    multa_ids = []
 
     try:
         probar("Repositorio crear tutor de prueba", repositorio_tutores.crearTutor, tutor)
@@ -90,6 +91,7 @@ def ejecutar():
         for candidato in multas:
             if candidato.descripcion == multa.descripcion:
                 multa_id = candidato.id
+                multa_ids.append(multa_id)
                 break
         if multa_id is None:
             print("[ERROR] No se obtuvo el id de la multa creada; se omiten operaciones dependientes")
@@ -104,13 +106,57 @@ def ejecutar():
         probar("Servicio editar estado de multa", servicio.editarEstadoMulta, multa_id, "Pagada")
         probar("Controlador editar estado de multa", controlador.editarEstadoMulta, multa_id, "Pagada")
 
+        print("--- CASOS DE AGREGACION MULTAS ---")
+        multas_adicionales = [
+            Multa(
+                monto=1.0,
+                fechahora=datetime.now(),
+                estado="Pendiente",
+                descripcion=f"Multa Adicional A {identificador}",
+                perroid=perro_id,
+                tutorid=tutor_id,
+            ),
+            Multa(
+                monto=999999.99,
+                fechahora=datetime.now(),
+                estado="Pagada",
+                descripcion=f"Multa Adicional B {identificador}",
+                perroid=perro_id,
+                tutorid=tutor_id,
+            ),
+        ]
+        for multa_adicional in multas_adicionales:
+            probar("Agregacion correcta: crear multa", controlador.crearMulta, multa_adicional)
+            encontrados = probar(
+                "Agregacion correcta: recuperar multa",
+                repositorio.obtenerMultasPerro,
+                perro_id,
+            ) or []
+            for encontrado in encontrados:
+                if encontrado.descripcion == multa_adicional.descripcion:
+                    multa_ids.append(encontrado.id)
+                    break
+
+        probar(
+            "Agregacion incorrecta: multa sin estado",
+            lambda: controlador.crearMulta(
+                Multa(
+                    monto=100.0,
+                    fechahora=datetime.now(),
+                    descripcion=f"Multa Invalida {identificador}",
+                    perroid=perro_id,
+                    tutorid=tutor_id,
+                )
+            ),
+        )
+
         print("--- LIMIT TESTING MULTAS ---")
         probar("Limite multa: buscar id cero", servicio.buscarMultaId, 0)
         probar("Limite multa: fecha con valores cero", servicio.obtenerMultas, 0, 0, 0, 0, None)
         probar("Limite multa: estado de 255 caracteres", servicio.obtenerMultas, None, None, None, None, "E" * 255)
     finally:
-        if multa_id is not None:
-            probar("Repositorio eliminar multa", repositorio.eliminarMulta, multa_id)
+        for id_multa in reversed(list(dict.fromkeys(multa_ids))):
+            probar("Repositorio eliminar multa", repositorio.eliminarMulta, id_multa)
         if perro_id is not None:
             probar("Repositorio eliminar perro de prueba", repositorio_perros.eliminarPerro, perro_id)
         if tutor_id is not None:
