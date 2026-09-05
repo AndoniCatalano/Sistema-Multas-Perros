@@ -1,7 +1,7 @@
 import logging
-from DTO.perroCompletoDTO import perroCompletoDTO
-from DTO.perroListadoDTO import perroListadoDTO
-from DTO.perroTutorDTO import perroTutorDTO
+from DTO.perroCompletoDTO import perroCompleto
+from DTO.perroListadoDTO import perroListado
+from DTO.perroTutorDTO import perroTutor
 import Repositorios.tutoresRepositorio as repoTutores
 import Repositorios.perrosRepositorio as repoPerros
 
@@ -13,10 +13,11 @@ def buscarPerroId(id:int):
     try:
         perro = repoPerros.buscarPerroId(id)
         if perro is None:
-            raise ValueError("Perro no encontrado")
+            logging.warning(f"Perro no encontrado")
+            return None;
 
         tutor = repoTutores.buscarTutorId(perro.tutorid)
-        return perroCompletoDTO(perro,tutor)
+        return perroCompleto(perro,tutor)
 
     except (OperationalError, DatabaseError) as db_err:
         logging.critical(f"Falla en la base de datos al buscar perro: {str(db_err)}")
@@ -30,14 +31,14 @@ def buscarPerroId(id:int):
         logging.error(f"Error al obtener perro: {str(e)}")
         raise RuntimeError("Ocurrió un error interno al procesar la solicitud")
 
-def ObtenerPerros(color: str = None, genero: str = None, nombre: str = None, raza: str = None):
+def obtenerPerros(color: str = None, genero: str = None, nombre: str = None, raza: str = None):
     try:
-        perros = repoPerros.ObtenerPerros(color,genero,nombre,raza)
+        perros = repoPerros.obtenerPerros(color,genero,nombre,raza)
         listado = []
         for perro in perros:
             try:
                 tutor = repoTutores.buscarTutorId(perro.tutorid)
-                listado.append(perroListadoDTO(perro,tutor))
+                listado.append(perroListado(perro,tutor))
 
             except (OperationalError, DatabaseError) as db_err:
                 logging.error(f"Falla en la base de datos al buscar perro: {str(db_err)}")
@@ -59,7 +60,7 @@ def obtenerPerrosTutor(id:int):
         listado = []
 
         for perro in perros:
-            listado.append(perroTutorDTO(perro))
+            listado.append(perroTutor(perro))
 
         return listado
     

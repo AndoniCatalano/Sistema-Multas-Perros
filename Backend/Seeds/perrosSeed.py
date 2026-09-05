@@ -8,15 +8,17 @@ logging.basicConfig(level=logging.INFO)
 def cargar_perros():
     try:
         perros = [
-            Perro(nombrePerro="Zeus", raza="Pitbull", genero="Macho", edad=4, foto="zeus.jpg", tutorid=1),
-            Perro(nombrePerro="Kira", raza="Rottweiler", genero="Hembra", edad=3, foto="kira.jpg", tutorid=2),
-            Perro(nombrePerro="Tyson", raza="Dogo Argentino", genero="Macho", edad=5, foto="tyson.jpg", tutorid=3),
-            Perro(nombrePerro="Simba", raza="Ovejero Alemán", genero="Macho", edad=2, foto="simba.jpg", tutorid=4),
-            Perro(nombrePerro="Negra", raza="Mestizo", genero="Hembra", edad=6, foto="negra.jpg", tutorid=5)
+            Perro(id=1, nombreperro="Zeus", raza="Pitbull", genero="Macho", edad="4", color="Marrón", foto="zeus.jpg", tutorid=1),
+            Perro(id=2, nombreperro="Kira", raza="Rottweiler", genero="Hembra", edad="3", color="Negro", foto="kira.jpg", tutorid=2),
+            Perro(id=3, nombreperro="Tyson", raza="Dogo Argentino", genero="Macho", edad="5", color="Blanco", foto="tyson.jpg", tutorid=3),
+            Perro(id=4, nombreperro="Simba", raza="Ovejero Alemán", genero="Macho", edad="2", color="Fuego", foto="simba.jpg", tutorid=4),
+            Perro(id=5, nombreperro="Negra", raza="Mestizo", genero="Hembra", edad="6", color="Negro", foto="negra.jpg", tutorid=5)
         ]
 
         for perro in perros:
             repoPerros.crearPerro(perro)
+        
+        logging.info("¡Perros cargados exitosamente!")
 
     except Exception as e:
         logging.error(f"Error al cargar perros: {str(e)}")

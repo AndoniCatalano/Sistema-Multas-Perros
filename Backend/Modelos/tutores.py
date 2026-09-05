@@ -2,9 +2,9 @@ from pydantic import BaseModel
 from typing import Optional
 
 class Tutor(BaseModel):
-    id:int
-    nombreTutor: str
-    telefono: str
+    id: Optional[int] = None
+    nombretutor: str
+    telefono: Optional[str] = None
     direccion: str
     dni: str
 

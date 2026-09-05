@@ -3,15 +3,14 @@ import logging
 import Repositorios.multasRepositorio as repoMultas
 import Repositorios.perrosRepositorio as repoPerros
 import Repositorios.tutoresRepositorio as repoTutores
-from DTO.multaCompletaDTO import multaCompletaDTO
-from DTO.multaListaDTO import multaListaDTO
-from DTO.multaPerroDTO import multaPerroDTO
-from DTO.multaTutorDTO import multaTutorDTO
+from DTO.multaCompletaDTO import multaCompleta
+from DTO.multaListaDTO import multaLista       
+from DTO.multaPerroDTO import multaPerro       
+from DTO.multaTutorDTO import multaTutor        
 
 from Modelos.multas import Multa 
 
 from sqlalchemy.exc import OperationalError, DatabaseError
-
 
 #ademas debe traer nombre del perro y tutor
 #direccion y telefono
@@ -20,15 +19,16 @@ def buscarMultaId(id:int):
     try:
         multa = repoMultas.buscarMultaId(id)
         if multa is None:
-            raise ValueError(f"Multa no encontrada")
-
+            logging.warning(f"Multa no encontrada")
+            return None
         perro = repoPerros.buscarPerroId(multa.perroid)
         tutor = repoTutores.buscarTutorId(multa.tutorid)
 
         if perro is None or tutor is None:
-            raise ValueError(f"La multa existe pero no existe el perro y/o tutor")
+            logging.warning(f"La multa existe pero no existe el perro y/o tutor")
+            return None
 
-        return multaCompletaDTO(multa,perro,tutor)
+        return multaCompleta(multa,perro,tutor)
 
     except(OperationalError, DatabaseError) as db_err:
         logging.critical(f"Falla en la base de datos: {str(db_err)}")
@@ -51,7 +51,7 @@ def obtenerMultas(anio: int = None, mes: int = None, dia: int = None, hora: int 
         for multa in multas:
             try:
                 tutor = repoTutores.buscarTutorId(multa.tutorid)
-                listado.append(multaListaDTO(multa,tutor))
+                listado.append(multaLista(multa,tutor))
             except (OperationalError, DatabaseError) as db_err:
                 raise logging.error(f"Falla en la base de datos: {str(db_err)}")
         return listado
@@ -71,7 +71,7 @@ def obtenerMultasPerro(id:int):
         listado = []
 
         for multa in multas:
-            listado.append(multaPerroDTO(multa))
+            listado.append(multaPerro(multa))
 
         return listado
 
@@ -89,7 +89,11 @@ def obtenerMultasTutor(id:int):
         multas = repoMultas.obtenerMultasTutor(id)
 
         for multa in multas:
-            listado.append(multaTutorDTO(multa))
+            perro = repoPerros.buscarPerroId(multa.perroid)
+            if perro is None:
+                logging.warning(f"Se encontro una multa con id {multa.id} pero no se encontro el perro con id {multa.perroid}")
+                continue
+            listado.append(multaTutor(multa, perro))
 
         return listado
 
@@ -114,9 +118,11 @@ def crearMulta(multa:Multa):
         logging.error(f"Error al crear multa: {str(e)}")
         raise RuntimeError("Ocurrio un error interno al procesar la solicitud")
 
-def editarEstadoMulta(estado: chr, id: int):
+def editarEstadoMulta(id: int, estado: str):
     try:
         repoMultas.editarEstadoMulta(estado,id)
+        logging.debug(f"Se edito la multa: {str(id)} correctamente")
+
         return {"mensaje":"multa editada exitosamente"}
     
     except(OperationalError, DatabaseError) as db_err:
@@ -130,6 +136,7 @@ def editarEstadoMulta(estado: chr, id: int):
 def eliminarMulta(id):
     try:
         repoMultas.eliminarMulta(id)
+        logging.debug(f"Se elimino la multa: {str(id)} correctamente")
         return {"mensaje":"multa eliminada exitosamente"}
 
     except(OperationalError, DatabaseError) as db_err:

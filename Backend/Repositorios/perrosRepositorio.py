@@ -9,9 +9,12 @@ def buscarPerroId(id:int):
     """
     cursor.execute(sql,(id,))
     perro = cursor.fetchone()
-    return Perro.modelo(perro)
+    if perro is None:
+        return None
+    else:
+        return Perro.modelo(perro)
 
-def ObtenerPerros(edad:str = None, color: str = None, genero: str = None, nombre: str = None, raza: str = None):
+def obtenerPerros(color: str = None, genero: str = None, nombre: str = None, raza: str = None, edad: str = None):
     sql = """
     SELECT *
     FROM perros 
@@ -26,7 +29,7 @@ def ObtenerPerros(edad:str = None, color: str = None, genero: str = None, nombre
         condiciones.append("genero = %s")
         valores.append(genero)
     if nombre:
-        condiciones.append("nombrePerro ILIKE %s")
+        condiciones.append("nombreperro ILIKE %s")
         valores.append(f"%{nombre}%")
     if raza:
         condiciones.append("raza ILIKE %s")
@@ -38,7 +41,7 @@ def ObtenerPerros(edad:str = None, color: str = None, genero: str = None, nombre
     if condiciones:
         sql += " WHERE " + " AND ".join(condiciones)
 
-    cursor.execute(sql,(tuple(valores)))
+    cursor.execute(sql,tuple(valores))
     perros = cursor.fetchall()
     return Perro.modeloLista(perros)
 
@@ -53,10 +56,10 @@ def obtenerPerrosTutor(id:int):
 
 def crearPerro(perro:Perro):
     sql = """
-     INSERT INTO perros (raza, genero, nombrePerro, edad, foto, tutorid)
-     VALUES (%s,%s,%s,%s,%s,%s)
+    INSERT INTO perros (raza, genero, nombreperro, color, edad, foto, tutorid)
+     VALUES (%s,%s,%s,%s,%s,%s,%s)
     """
-    cursor.execute(sql,(perro.raza, perro.genero, perro.nombre, perro.edad, perro.foto, perro.tutorid))
+    cursor.execute(sql,(perro.raza, perro.genero, perro.nombreperro, perro.color, perro.edad, perro.foto, perro.tutorid))
     conexion.commit()
 
 def editarPerro(perro:Perro, id:int):
@@ -64,13 +67,14 @@ def editarPerro(perro:Perro, id:int):
     UPDATE perros 
     SET raza = %s, 
         genero = %s,
-        nombrePerro = %s,
+        nombreperro = %s,
+        color = %s,
         edad = %s, 
         foto = %s, 
         tutorid = %s
     WHERE id = %s
     """
-    cursor.execute(sql,(perro.raza, perro.genero, perro.nombre, perro.edad, perro.foto,id))
+    cursor.execute(sql,(perro.raza, perro.genero, perro.nombreperro, perro.color, perro.edad, perro.foto, perro.tutorid,id))
     conexion.commit()
 
 def eliminarPerro(id:int):

@@ -5,10 +5,10 @@ from typing import Literal
 
 class Multa(BaseModel):
 
-    id:int
+    id: Optional[int] = None
     monto:float
     fechahora: Optional[datetime] = None
-    estado: Literal["P","D"] = "D"
+    estado: str
     descripcion:str
     perroid:int
     tutorid:int

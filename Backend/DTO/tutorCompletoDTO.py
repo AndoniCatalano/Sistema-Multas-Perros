@@ -1,8 +1,8 @@
 from Modelos.tutores import Tutor
 
-class TutorCompleto:
+class tutorCompleto:
     def __init__(self, tutor:Tutor):
         self.telefono = tutor.telefono
         self.direccion = tutor.direccion
         self.dni = tutor.dni
-        self.nombreTutor = tutor.nombreTutor
+        self.nombretutor = tutor.nombretutor

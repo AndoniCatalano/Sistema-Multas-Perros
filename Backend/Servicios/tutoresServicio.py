@@ -1,7 +1,7 @@
 import logging
 
-from DTO.tutorCompletoDTO import tutorCompletoDTO
-from DTO.tutorListadoDTO import tutorListadoDTO
+from DTO.tutorCompletoDTO import tutorCompleto
+from DTO.tutorListadoDTO import tutorListado
 import Repositorios.tutoresRepositorio as repo
 
 from Modelos.tutores import Tutor
@@ -12,8 +12,9 @@ def buscarTutorId(id:int):
     try:
         tutor = repo.buscarTutorId(id)
         if tutor is None:
-            raise ValueError(f"Tutor no encontrado")
-        return tutorCompletoDTO(tutor)
+            logging.warning(f"Tutor no encontrado")
+            return None;
+        return tutorCompleto(tutor)
 
     except(OperationalError, DatabaseError) as db_err:
         logging.critical(f"Falla en la base de datos: {str(db_err)}")
@@ -28,7 +29,7 @@ def obtenerTutores(dni: str = None, nombre: str = None, telefono: str = None):
         tutores = repo.obtenerTutores(dni,nombre,telefono)
         listado = []
         for tutor in tutores:
-            listado.append(tutorListadoDTO(tutor))
+            listado.append(tutorListado(tutor))
 
         return listado
 

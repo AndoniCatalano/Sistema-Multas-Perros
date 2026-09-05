@@ -1,6 +1,6 @@
 from Modelos.multas import Multa
 
-class multaPerroDTO:
+class multaPerro:
     def __init__(self, multa:Multa):
         self.id = multa.id
         self.fechahora = multa.fechahora

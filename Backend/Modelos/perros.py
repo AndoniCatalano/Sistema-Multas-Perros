@@ -1,12 +1,15 @@
+from typing import Optional
+
 from pydantic import BaseModel
+
 
 class Perro(BaseModel):
 
-    id:int
+    id: Optional[int] = None
     tutorid:int
     raza:str
     genero:str
-    nombrePerro:str
+    nombreperro:str
     color:str
     edad:str
     foto:str

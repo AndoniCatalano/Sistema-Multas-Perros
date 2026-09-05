@@ -8,7 +8,10 @@ def buscarTutorId(id:int):
     """
     cursor.execute (sql,(id,))
     tutor = cursor.fetchone()
-    return Tutor.modelo(tutor)
+    if tutor is None:
+        return None
+    else:
+        return Tutor.modelo(tutor)
 
 def obtenerTutores(dni: str = None, nombre: str = None, telefono: str = None):
     sql = "SELECT * FROM tutores"
@@ -16,38 +19,42 @@ def obtenerTutores(dni: str = None, nombre: str = None, telefono: str = None):
     if dni is not None:
         sql += " WHERE dni = %s"
         cursor.execute(sql, (dni,))
-        return cursor.fetchone()
+        tutor = cursor.fetchone()
+        return [Tutor.modelo(tutor)] if tutor else []
     elif telefono is not None:
         sql += " WHERE telefono = %s"
         cursor.execute(sql, (telefono,))
-        return cursor.fetchone()
+        tutor = cursor.fetchone()
+        return [Tutor.modelo(tutor)] if tutor else []
     elif nombre is not None:
-        sql += " WHERE nombrePerro LIKE %s"
+        sql += " WHERE nombretutor LIKE %s"
         cursor.execute(sql, (f"%{nombre}%",))
-        return cursor.fetchall()
+        tutores = cursor.fetchall()
+        return Tutor.modeloLista(tutores)
     else:
         cursor.execute(sql)
         tutores = cursor.fetchall()
-        return Tutor.modelo(tutores)
+        return Tutor.modeloLista(tutores)
 
 def crearTutor(tutor:Tutor):
     sql = """
-    INSERT INTO tutores (nombrePerro, telefono, direccion, dni)
+    INSERT INTO tutores (nombretutor, telefono, direccion, dni)
     VALUES (%s, %s, %s, %s)
+    RETURNING id;
     """
-    cursor.execute(sql,(tutor.nombre, tutor.telefono, tutor.direccion, tutor.dni))
+    cursor.execute(sql,(tutor.nombretutor, tutor.telefono, tutor.direccion, tutor.dni))
     conexion.commit()
 
 def editarTutor(tutor:Tutor, id:int):
     sql = """
     UPDATE tutores
-    SET nombrePerro = %s,
+    SET nombretutor = %s,
         telefono = %s,
         direccion = %s,
         dni = %s
     WHERE id = %s
     """
-    cursor.execute(sql,(tutor.nombre, tutor.telefono, tutor.direccion, tutor.dni, id))
+    cursor.execute(sql,(tutor.nombretutor, tutor.telefono, tutor.direccion, tutor.dni, id))
     conexion.commit()
 
 def eliminaTutor(id:int):
