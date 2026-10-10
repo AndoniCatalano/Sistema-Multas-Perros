@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from Controladores import multasControlador, tutoresControlador, perrosControlador
+from Controladores import multasControlador, tutoresControlador, perrosControlador, usuariosControlador
 
 app = FastAPI(
     title="Sistema de Multas de Perros API",
@@ -10,6 +10,7 @@ app = FastAPI(
 app.include_router(multasControlador.router)
 app.include_router(tutoresControlador.router)
 app.include_router(perrosControlador.router)
+app.include_router(usuariosControlador.router)
 
 
 @app.get("/")

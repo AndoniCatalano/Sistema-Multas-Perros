@@ -1,8 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 import Servicios.perrosServicio as servicio
 from Modelos.perros import Perro
+from auth import getUsuario
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(getUsuario)])
 
 
 @router.get("/perros/buscar")

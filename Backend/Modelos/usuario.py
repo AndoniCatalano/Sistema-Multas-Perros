@@ -7,4 +7,7 @@ class Usuario(BaseModel):
     rol: Literal["ADMIN","USUARIO"] = "USUARIO"
     username: str
     password: str
-    activo: bool = True
+
+    @classmethod
+    def modelo(cls, raw: dict):
+        return cls(**raw)

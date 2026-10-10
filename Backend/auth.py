@@ -27,7 +27,7 @@ def crearToken(username:str, rol:str):
     payload = {
         "sub": username,
         "rol": rol,
-        "exp": datetime.utcnow() + timedelta(MINUTOS_PARA_EXPIRAR)
+        "exp": datetime.now() + timedelta(minutes = MINUTOS_PARA_EXPIRAR)
     }
     #retorno el token producido por la libreria jwt
     return jwt.encode(payload, CLAVE_SECRETA, ALGORITMO)    

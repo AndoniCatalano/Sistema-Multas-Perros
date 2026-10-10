@@ -1,8 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 import Servicios.multasServicio as servicio
 from Modelos.multas import Multa
+from auth import getUsuario
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(getUsuario)])
+
 
 @router.get("/multas/buscar")
 def buscarMultaId(id: int):
