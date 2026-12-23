@@ -25,7 +25,7 @@ def crear_perro_de_prueba():
     tutor_id = tutoresRepositorio.obtenerTutores(dni = tutor.dni)[0].id
     perro = Perro(tutorid = tutor_id, raza = "Rottweiler", genero = "Macho",
                   nombreperro = f"Multa-{uuid4().hex}", color = "Negro",
-                  edad = "4", foto = "multa.jpg")
+                  edad = "Adulto", tamanio = "Grande", foto = "multa.jpg")
     perrosServicio.crearPerro(perro)
     perro_id = perrosRepositorio.obtenerPerros(nombre = perro.nombreperro)[0].id
     return tutor, tutor_id, perro, perro_id

@@ -1,6 +1,7 @@
-from database import cursor,conexion
+from database import cursor,conexion,serializarOperacionBD
 from Modelos.usuario import Usuario
 
+@serializarOperacionBD
 def buscarUsuarioUsername(username:str):
     sql ="""
         SELECT id, username, password_hash AS password, rol
@@ -16,6 +17,29 @@ def buscarUsuarioUsername(username:str):
     
     return Usuario.modelo(usuario)
 
+@serializarOperacionBD
+def buscarUsuarioId(usuarioId: int):
+    cursor.execute(
+        "SELECT id, username, password_hash AS password, rol FROM usuarios WHERE id = %s",
+        (usuarioId,),
+    )
+    usuario = cursor.fetchone()
+    return Usuario.modelo(usuario) if usuario else None
+
+
+@serializarOperacionBD
+def obtenerUsuarios():
+    sql = """
+        SELECT id, username, password_hash AS password, rol
+        FROM usuarios
+        ORDER BY username
+    """
+
+    cursor.execute(sql)
+    usuarios = cursor.fetchall()
+    return [Usuario.modelo(usuario) for usuario in usuarios]
+
+@serializarOperacionBD
 def crearUsuario(username: str, password: str):
     sql = """
         INSERT INTO usuarios (rol, username, password_hash)
@@ -25,6 +49,7 @@ def crearUsuario(username: str, password: str):
     cursor.execute(sql, ("USUARIO", username, password))
     conexion.commit()
 
+@serializarOperacionBD
 def cambiarPassword(usuarioId: int, nuevaPassword: str):
     sql = """
     UPDATE usuarios
@@ -36,6 +61,7 @@ def cambiarPassword(usuarioId: int, nuevaPassword: str):
     conexion.commit()
     return cursor.rowcount > 0
 
+@serializarOperacionBD
 def darDeBaja(usuarioId: int):
     sql = """
     DELETE FROM usuarios

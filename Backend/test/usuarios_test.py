@@ -30,7 +30,7 @@ def usuario_prueba():
             usuariosRepositorio.darDeBaja(usuario.id)
 
 
-@pytest.mark.parametrize("endpoint", ["/perros", "/multas"])
+@pytest.mark.parametrize("endpoint", ["/perros", "/multas", "/tutores"])
 def test_AccesoADatosSinTokenRechazado(endpoint):
     respuesta = cliente.get(endpoint)
 
@@ -38,7 +38,7 @@ def test_AccesoADatosSinTokenRechazado(endpoint):
     print(f"Acceso sin token rechazado en {endpoint}")
 
 
-@pytest.mark.parametrize("endpoint", ["/perros", "/multas"])
+@pytest.mark.parametrize("endpoint", ["/perros", "/multas", "/tutores"])
 def test_UsuarioAutenticadoPuedeConsultarDatos(endpoint):
     token = crearToken(f"usuario-test-{uuid4().hex}", "USUARIO")
     respuesta = cliente.get(
@@ -60,6 +60,11 @@ def test_UsuarioAutenticadoPuedeConsultarDatos(endpoint):
             "put",
             "/usuarios/password",
             {"passwordActual": "Clave123!", "nuevaPassword": "Nueva123!"}
+        ),
+        (
+            "put",
+            "/usuarios/1/password",
+            {"nuevaPassword": "Nueva123!"}
         ),
         ("delete", "/usuarios/1", None),
     ]
@@ -96,6 +101,26 @@ def test_buscarUsuarioUsername(usuario_prueba):
     assert resultado.rol == "USUARIO"
     assert not hasattr(resultado, "password")
 
+def test_listarUsuariosSoloParaAdministradores(usuario_prueba):
+    username, _, usuario = usuario_prueba
+    token_admin = crearToken(f"admin-test-{uuid4().hex}", "ADMIN")
+    respuesta = cliente.get(
+        "/usuarios",
+        headers={"Authorization": f"Bearer {token_admin}"}
+    )
+
+    assert respuesta.status_code == 200
+    usuario_listado = next(item for item in respuesta.json() if item["id"] == usuario.id)
+    assert usuario_listado["username"] == username
+    assert usuario_listado["rol"] == "USUARIO"
+    assert "password" not in usuario_listado
+
+    token_usuario = crearToken(f"usuario-test-{uuid4().hex}", "USUARIO")
+    respuesta_usuario = cliente.get(
+        "/usuarios",
+        headers={"Authorization": f"Bearer {token_usuario}"}
+    )
+    assert respuesta_usuario.status_code == 403
 
 def test_cambiarPassword(usuario_prueba):
     username, password, _ = usuario_prueba
@@ -106,6 +131,33 @@ def test_cambiarPassword(usuario_prueba):
     assert usuariosServicio.cambiarPassword(username, password, "NuevaClave123!") is True
     assert usuariosServicio.autenticar(username, password) is None
     assert usuariosServicio.autenticar(username, "NuevaClave123!") is not None
+
+
+def test_AdministradorPuedeCambiarPasswordDeUsuario(usuario_prueba):
+    username, password, usuario = usuario_prueba
+    token_admin = crearToken(f"admin-test-{uuid4().hex}", "ADMIN")
+
+    respuesta = cliente.put(
+        f"/usuarios/{usuario.id}/password",
+        json={"nuevaPassword": "NuevaClave123!"},
+        headers={"Authorization": f"Bearer {token_admin}"}
+    )
+
+    assert respuesta.status_code == 200
+    assert usuariosServicio.autenticar(username, password) is None
+    assert usuariosServicio.autenticar(username, "NuevaClave123!") is not None
+
+
+def test_CambiarPasswordDeUsuarioInexistente(usuario_prueba):
+    token_admin = crearToken(f"admin-test-{uuid4().hex}", "ADMIN")
+
+    respuesta = cliente.put(
+        "/usuarios/999999999/password",
+        json={"nuevaPassword": "NuevaClave123!"},
+        headers={"Authorization": f"Bearer {token_admin}"}
+    )
+
+    assert respuesta.status_code == 404
 
 
 def test_darDeBajaUsuario():

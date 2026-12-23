@@ -20,6 +20,11 @@ def obtenerMultasPerro(id: int):
     return servicio.obtenerMultasPerro(id)
 
 
+@router.get("/multas/gato")
+def obtenerMultasGato(id: int):
+    return servicio.obtenerMultasGato(id)
+
+
 @router.get("/multas/tutor")
 def obtenerMultasTutor(id: int):
     return servicio.obtenerMultasTutor(id)

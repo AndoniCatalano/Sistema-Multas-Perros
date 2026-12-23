@@ -8,5 +8,6 @@ class perroTutor:
         self.genero = perro.genero
         self.nombreperro = perro.nombreperro
         self.edad = perro.edad
+        self.tamanio = perro.tamanio
         self.foto = perro.foto
         self.color = perro.color

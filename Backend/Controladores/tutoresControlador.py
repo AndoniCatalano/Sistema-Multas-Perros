@@ -1,8 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 import Servicios.tutoresServicio as servicio
 from Modelos.tutores import Tutor
+from auth import getUsuario
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(getUsuario)])
 
 
 @router.get("/tutores/buscar")

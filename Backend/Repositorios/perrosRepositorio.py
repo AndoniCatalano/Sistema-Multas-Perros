@@ -1,6 +1,7 @@
-from database import cursor, conexion
+from database import cursor, conexion, serializarOperacionBD
 from Modelos.perros import Perro
 
+@serializarOperacionBD
 def buscarPerroId(id:int):
     sql = """
     SELECT *
@@ -14,7 +15,15 @@ def buscarPerroId(id:int):
     else:
         return Perro.modelo(perro)
 
-def obtenerPerros(color: str = None, genero: str = None, nombre: str = None, raza: str = None, edad: str = None):
+@serializarOperacionBD
+def obtenerPerros(
+    color: str = None,
+    genero: str = None,
+    nombre: str = None,
+    raza: str = None,
+    edad: str = None,
+    tamanio: str = None,
+):
     sql = """
     SELECT *
     FROM perros 
@@ -37,6 +46,9 @@ def obtenerPerros(color: str = None, genero: str = None, nombre: str = None, raz
     if edad:
         condiciones.append("edad = %s")
         valores.append(edad)
+    if tamanio:
+        condiciones.append("tamanio = %s")
+        valores.append(tamanio)
 
     if condiciones:
         sql += " WHERE " + " AND ".join(condiciones)
@@ -45,6 +57,7 @@ def obtenerPerros(color: str = None, genero: str = None, nombre: str = None, raz
     perros = cursor.fetchall()
     return Perro.modeloLista(perros)
 
+@serializarOperacionBD
 def obtenerPerrosTutor(id:int):
     sql = """
     SELECT * FROM perros
@@ -54,14 +67,16 @@ def obtenerPerrosTutor(id:int):
     perros = cursor.fetchall()
     return Perro.modeloLista(perros)
 
+@serializarOperacionBD
 def crearPerro(perro:Perro):
     sql = """
-    INSERT INTO perros (raza, genero, nombreperro, color, edad, foto, tutorid)
-     VALUES (%s,%s,%s,%s,%s,%s,%s)
+    INSERT INTO perros (raza, genero, nombreperro, color, edad, tamanio, foto, tutorid)
+     VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
     """
-    cursor.execute(sql,(perro.raza, perro.genero, perro.nombreperro, perro.color, perro.edad, perro.foto, perro.tutorid))
+    cursor.execute(sql,(perro.raza, perro.genero, perro.nombreperro, perro.color, perro.edad, perro.tamanio, perro.foto, perro.tutorid))
     conexion.commit()
 
+@serializarOperacionBD
 def editarPerro(perro:Perro, id:int):
     sql = """
     UPDATE perros 
@@ -70,13 +85,15 @@ def editarPerro(perro:Perro, id:int):
         nombreperro = %s,
         color = %s,
         edad = %s, 
+        tamanio = %s,
         foto = %s, 
         tutorid = %s
     WHERE id = %s
     """
-    cursor.execute(sql,(perro.raza, perro.genero, perro.nombreperro, perro.color, perro.edad, perro.foto, perro.tutorid,id))
+    cursor.execute(sql,(perro.raza, perro.genero, perro.nombreperro, perro.color, perro.edad, perro.tamanio, perro.foto, perro.tutorid,id))
     conexion.commit()
 
+@serializarOperacionBD
 def eliminarPerro(id:int):
     sql = """
     DELETE FROM perros

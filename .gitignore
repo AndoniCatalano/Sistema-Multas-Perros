@@ -1,2 +1,9 @@
 Backend/.env
+Backend/.env.local
 Backend/.env.deploy
+Backend/.env.*
+!Backend/.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/

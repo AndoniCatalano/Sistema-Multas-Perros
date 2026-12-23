@@ -7,9 +7,10 @@ class Multa(BaseModel):
     id: Optional[int] = None
     monto:float
     fechahora: Optional[datetime] = None
-    estado: str
+    estado: str = "Pendiente"
     descripcion:str
-    perroid:int
+    perroid: Optional[int] = None
+    gatoid: Optional[int] = None
     tutorid:int
 
     @classmethod

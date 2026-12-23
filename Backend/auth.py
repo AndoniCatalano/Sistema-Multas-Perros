@@ -1,17 +1,19 @@
-
-from datetime import datetime, timedelta
+import os
+from datetime import datetime, timedelta, timezone
+from dotenv import load_dotenv
+from uuid import uuid4
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from pydantic import BaseModel
 
-#Datos que voy a necesitar
-#CLAVE_SECRETA string que utiliza para hashear
-#ALGORITMO es el algoritmo que se utiliza
-#MINUTOS_PARA_EXPIRAR es el tiempo en el que el token se vence y hay que reautenticarce, utiliza 480 por que es para una jornada laboral
-CLAVE_SECRETA = "maipu_tiene_muchos_perros_que_hay_que_identificar"
+load_dotenv()
+CLAVE_SECRETA = os.getenv("SECRET_KEY")
 ALGORITMO = "HS256"
-MINUTOS_PARA_EXPIRAR = 480
+MINUTOS_PARA_EXPIRAR = 30
+
+if not CLAVE_SECRETA or len(CLAVE_SECRETA) < 32:
+    raise RuntimeError("SECRET_KEY debe existir y tener al menos 32 caracteres")
 
 #esto me indica en cual endpoint se me va a dar el token que necesito
 oauth2 = OAuth2PasswordBearer(tokenUrl="/login")
@@ -27,7 +29,9 @@ def crearToken(username:str, rol:str):
     payload = {
         "sub": username,
         "rol": rol,
-        "exp": datetime.now() + timedelta(minutes = MINUTOS_PARA_EXPIRAR)
+        "jti": uuid4().hex,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=MINUTOS_PARA_EXPIRAR),
+        "iat": datetime.now(timezone.utc),
     }
     #retorno el token producido por la libreria jwt
     return jwt.encode(payload, CLAVE_SECRETA, ALGORITMO)    
@@ -48,10 +52,14 @@ def getUsuario(token:str = Depends(oauth2)):
         payload = jwt.decode(token,CLAVE_SECRETA,ALGORITMO)
         username = payload.get("sub")
         rol = payload.get("rol")
+        jti = payload.get("jti")
 
-        if username is None or rol is None:
+        if username is None or rol is None or jti is None:
             raise excepcionCredenciales
-        return {"username":username, "rol":rol}
+        from Repositorios.seguridadRepositorio import tokenRevocado
+        if tokenRevocado(jti):
+            raise excepcionCredenciales
+        return {"username":username, "rol":rol, "jti":jti, "exp":payload.get("exp")}
     except JWTError:
         raise excepcionCredenciales
 

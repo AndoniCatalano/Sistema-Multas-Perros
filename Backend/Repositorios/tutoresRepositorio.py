@@ -1,6 +1,7 @@
 from Modelos.tutores import Tutor
-from database import cursor, conexion
+from database import cursor, conexion, serializarOperacionBD
 
+@serializarOperacionBD
 def buscarTutorId(id:int):
     sql = """
     SELECT * FROM tutores
@@ -13,6 +14,7 @@ def buscarTutorId(id:int):
     else:
         return Tutor.modelo(tutor)
 
+@serializarOperacionBD
 def obtenerTutores(dni: str = None, nombre: str = None, telefono: str = None):
     sql = "SELECT * FROM tutores"
 
@@ -27,7 +29,7 @@ def obtenerTutores(dni: str = None, nombre: str = None, telefono: str = None):
         tutor = cursor.fetchone()
         return [Tutor.modelo(tutor)] if tutor else []
     elif nombre is not None:
-        sql += " WHERE nombretutor LIKE %s"
+        sql += " WHERE nombretutor ILIKE %s"
         cursor.execute(sql, (f"%{nombre}%",))
         tutores = cursor.fetchall()
         return Tutor.modeloLista(tutores)
@@ -36,6 +38,7 @@ def obtenerTutores(dni: str = None, nombre: str = None, telefono: str = None):
         tutores = cursor.fetchall()
         return Tutor.modeloLista(tutores)
 
+@serializarOperacionBD
 def crearTutor(tutor:Tutor):
     sql = """
     INSERT INTO tutores (nombretutor, telefono, direccion, dni)
@@ -45,6 +48,7 @@ def crearTutor(tutor:Tutor):
     cursor.execute(sql,(tutor.nombretutor, tutor.telefono, tutor.direccion, tutor.dni))
     conexion.commit()
 
+@serializarOperacionBD
 def editarTutor(tutor:Tutor, id:int):
     sql = """
     UPDATE tutores
@@ -57,6 +61,7 @@ def editarTutor(tutor:Tutor, id:int):
     cursor.execute(sql,(tutor.nombretutor, tutor.telefono, tutor.direccion, tutor.dni, id))
     conexion.commit()
 
+@serializarOperacionBD
 def eliminaTutor(id:int):
     sql = """
     DELETE FROM tutores

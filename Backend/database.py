@@ -1,4 +1,6 @@
 import os
+from functools import wraps
+from threading import RLock
 from dotenv import load_dotenv
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -14,3 +16,14 @@ conexion = psycopg2.connect(
 )
 
 cursor = conexion.cursor(cursor_factory=RealDictCursor)
+
+_cursor_lock = RLock()
+
+
+def serializarOperacionBD(funcion):
+    @wraps(funcion)
+    def operacion(*args, **kwargs):
+        with _cursor_lock:
+            return funcion(*args, **kwargs)
+
+    return operacion

@@ -1,6 +1,7 @@
-from database import cursor, conexion
+from database import cursor, conexion, serializarOperacionBD
 from Modelos.multas import Multa
 
+@serializarOperacionBD
 def buscarMultaId(id:int):
     sql = """
         SELECT *
@@ -16,6 +17,7 @@ def buscarMultaId(id:int):
         return Multa.modelo(multa)
 
 
+@serializarOperacionBD
 def obtenerMultas(anio: int = None, mes: int = None, dia: int = None, hora: int = None, estado: str = None):    
     sql = """
     SELECT *
@@ -52,6 +54,7 @@ def obtenerMultas(anio: int = None, mes: int = None, dia: int = None, hora: int 
         return Multa.modeloLista(multas)
 
 
+@serializarOperacionBD
 def obtenerMultasPerro(id:int):
     sql = """
     SELECT * FROM multas
@@ -63,7 +66,19 @@ def obtenerMultasPerro(id:int):
         return None
     else:
         return Multa.modeloLista(multas)
+
+
+@serializarOperacionBD
+def obtenerMultasGato(id:int):
+    sql = """
+    SELECT * FROM multas
+    WHERE gatoid = %s
+    """
+    cursor.execute(sql,(id,))
+    multas = cursor.fetchall()
+    return Multa.modeloLista(multas)
     
+@serializarOperacionBD
 def obtenerMultasTutor(id:int):
     sql = """
     SELECT *
@@ -78,14 +93,17 @@ def obtenerMultasTutor(id:int):
     else:
         return Multa.modeloLista(multas)
 
+@serializarOperacionBD
 def crearMulta(multa:Multa):
     sql = """
-    INSERT INTO multas (monto, fechahora, perroid, tutorid, descripcion, estado)
-    VALUES (%s, %s,%s,%s,%s,%s)
+    INSERT INTO multas (monto, fechahora, perroid, gatoid, tutorid, descripcion, estado)
+    VALUES (%s, %s, %s, %s, %s, %s, %s)
     """
-    cursor.execute(sql,(multa.monto, multa.fechahora,multa.perroid,multa.tutorid,multa.descripcion,multa.estado))
+    cursor.execute(sql,(multa.monto, multa.fechahora,multa.perroid,multa.gatoid,
+                        multa.tutorid,multa.descripcion,multa.estado))
     conexion.commit()
 
+@serializarOperacionBD
 def editarEstadoMulta(estado:chr, id:int):
     sql = """
     UPDATE multas
@@ -95,6 +113,7 @@ def editarEstadoMulta(estado:chr, id:int):
     cursor.execute(sql,(estado, id))
     conexion.commit()
 
+@serializarOperacionBD
 def eliminarMulta(id:int):
     sql = """
     DELETE FROM multas
@@ -102,4 +121,3 @@ def eliminarMulta(id:int):
     """
     cursor.execute(sql,(id,))
     conexion.commit()
-

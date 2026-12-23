@@ -155,7 +155,7 @@ def test_ObtenerTutorPorNombre():
     try:
         crearTutor(tutor)
         tutor_id = obtenerTutores(dni = tutor.dni)[0].id
-        resultado = obtenerTutores(nombre = "Extremo")
+        resultado = obtenerTutores(nombre = "extremo")
         assert len(resultado) == 1
         assert resultado[0].nombretutor == tutor.nombretutor
 

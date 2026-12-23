@@ -1,6 +1,9 @@
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel
+
+EtapaEdad = Literal["Cachorro", "Adulto", "Anciano"]
+TamanioPerro = Literal["Pequeño", "Mediano", "Grande"]
 
 
 class Perro(BaseModel):
@@ -11,7 +14,8 @@ class Perro(BaseModel):
     genero:str
     nombreperro:str
     color:str
-    edad:str
+    edad:EtapaEdad
+    tamanio:TamanioPerro
     foto:str
     
     @classmethod

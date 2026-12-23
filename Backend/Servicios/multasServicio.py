@@ -2,6 +2,7 @@
 import logging
 import Repositorios.multasRepositorio as repoMultas
 import Repositorios.perrosRepositorio as repoPerros
+import Repositorios.gatosRepositorio as repoGatos
 import Repositorios.tutoresRepositorio as repoTutores
 from DTO.multaCompletaDTO import multaCompleta
 from DTO.multaListaDTO import multaLista       
@@ -21,14 +22,18 @@ def buscarMultaId(id:int):
         if multa is None:
             logging.warning(f"Multa no encontrada")
             return None
-        perro = repoPerros.buscarPerroId(multa.perroid)
+        animal = None
+        if multa.perroid:
+            animal = repoPerros.buscarPerroId(multa.perroid)
+        elif multa.gatoid:
+            animal = repoGatos.buscarGatoId(multa.gatoid)
         tutor = repoTutores.buscarTutorId(multa.tutorid)
 
-        if perro is None or tutor is None:
-            logging.warning(f"La multa existe pero no existe el perro y/o tutor")
+        if animal is None or tutor is None:
+            logging.warning("La multa existe pero no existe el animal y/o tutor")
             return None
 
-        return multaCompleta(multa,perro,tutor)
+        return multaCompleta(multa, animal, tutor)
 
     except(OperationalError, DatabaseError) as db_err:
         logging.critical(f"Falla en la base de datos: {str(db_err)}")
@@ -83,17 +88,34 @@ def obtenerMultasPerro(id:int):
         logging.error(f"Error inesperado al buscar la/s multa/s: {str(e)}")
         raise RuntimeError("Ocurrio un error interno al procesar la solicitud")
 
+def obtenerMultasGato(id:int):
+    try:
+        multas = repoMultas.obtenerMultasGato(id)
+        return [multaPerro(multa) for multa in multas]
+    except (OperationalError, DatabaseError) as db_err:
+        logging.critical(f"Falla en la base de datos: {str(db_err)}")
+        raise RuntimeError("Servicio de base de datos no disponible temporalmente")
+    except Exception as e:
+        logging.error(f"Error inesperado al buscar la/s multa/s: {str(e)}")
+        raise RuntimeError("Ocurrio un error interno al procesar la solicitud")
+
+
 def obtenerMultasTutor(id:int):
     try:
         listado = []
         multas = repoMultas.obtenerMultasTutor(id)
 
         for multa in multas:
-            perro = repoPerros.buscarPerroId(multa.perroid)
-            if perro is None:
-                logging.warning(f"Se encontro una multa con id {multa.id} pero no se encontro el perro con id {multa.perroid}")
+            if multa.perroid:
+                animal = repoPerros.buscarPerroId(multa.perroid)
+            elif multa.gatoid:
+                animal = repoGatos.buscarGatoId(multa.gatoid)
+            else:
+                animal = None
+            if animal is None:
+                logging.warning(f"Se encontro una multa con id {multa.id} pero no se encontro el animal asociado")
                 continue
-            listado.append(multaTutor(multa, perro))
+            listado.append(multaTutor(multa, animal))
 
         return listado
 

@@ -14,6 +14,24 @@ from Modelos.perros import Perro
 from Modelos.tutores import Tutor
 
 
+def test_PerrosRechazaEdadNumericaYTamanioInvalido():
+    perro = {
+        "tutorid": 1,
+        "raza": "Mestizo",
+        "genero": "Macho",
+        "nombreperro": "PerroValidacion",
+        "color": "Negro",
+        "edad": "Adulto",
+        "tamanio": "Mediano",
+        "foto": "perro.jpg",
+    }
+
+    with pytest.raises(ValueError):
+        Perro(**{**perro, "edad": "3"})
+    with pytest.raises(ValueError):
+        Perro(**{**perro, "tamanio": "Enorme"})
+
+
 #crear perro valido
 def test_CrearPerro():
     tutor = Tutor(
@@ -35,7 +53,8 @@ def test_CrearPerro():
             genero = "Macho",
             nombreperro = f"Perro-{uuid4().hex}",
             color = "Negro",
-            edad = "3",
+            edad = "Adulto",
+            tamanio = "Mediano",
             foto = "perro.jpg"
         )
         resultado = perrosServicio.crearPerro(perro)
@@ -57,7 +76,8 @@ def test_CrearPerroTutorInvalido():
         genero = "Macho",
         nombreperro = f"PerroInvalido-{uuid4().hex}",
         color = "Negro",
-        edad = "3",
+        edad = "Adulto",
+        tamanio = "Mediano",
         foto = "perro.jpg"
     )
 
@@ -82,7 +102,7 @@ def test_BuscarPerroId():
         tutor_id = tutoresRepositorio.obtenerTutores(dni = tutor.dni)[0].id
         perro = Perro(tutorid = tutor_id, raza = "Caniche", genero = "Hembra",
                       nombreperro = f"Buscar-{uuid4().hex}", color = "Blanco",
-                      edad = "4", foto = "buscar.jpg")
+                      edad = "Adulto", tamanio = "Pequeño", foto = "buscar.jpg")
         perrosServicio.crearPerro(perro)
         perro_id = perrosRepositorio.obtenerPerros(nombre = perro.nombreperro)[0].id
         resultado = perrosServicio.buscarPerroId(perro_id)
@@ -126,15 +146,31 @@ def test_ObtenerPerrosPorFiltros():
         tutoresServicio.crearTutor(tutor)
         tutor_id = tutoresRepositorio.obtenerTutores(dni = tutor.dni)[0].id
         perro = Perro(tutorid = tutor_id, raza = "Labrador", genero = "Hembra",
-                      nombreperro = f"Filtro-{uuid4().hex}", color = "Dorado",
-                      edad = "5", foto = "filtro.jpg")
+                      nombreperro = f"Filtro-{uuid4().hex}", color = "Dorado, Negro",
+                      edad = "Cachorro", tamanio = "Grande", foto = "filtro.jpg")
         perrosServicio.crearPerro(perro)
         perro_id = perrosRepositorio.obtenerPerros(nombre = perro.nombreperro)[0].id
 
-        assert len(perrosServicio.obtenerPerros(color = "Dorado")) >= 1
+        assert any(
+            resultado.id == perro_id
+            for resultado in perrosServicio.obtenerPerros(color = "dorado")
+        )
+        assert any(
+            resultado.id == perro_id
+            for resultado in perrosServicio.obtenerPerros(color = "nEgRo")
+        )
+        assert any(
+            resultado.id == perro_id
+            for resultado in perrosServicio.obtenerPerros(color = "dorado, nEgRo")
+        )
         assert len(perrosServicio.obtenerPerros(genero = "Hembra")) >= 1
         assert len(perrosServicio.obtenerPerros(nombre = perro.nombreperro)) == 1
         assert len(perrosServicio.obtenerPerros(raza = "Labrador")) >= 1
+        assert len(perrosServicio.obtenerPerros(edad = "Cachorro")) >= 1
+        assert len(perrosServicio.obtenerPerros(tamanio = "Grande")) >= 1
+        assert perrosServicio.obtenerPerros(
+            edad = "Cachorro", tamanio = "Grande"
+        )[0].id == perro_id
 
     finally:
         if perro_id is not None:
@@ -160,7 +196,7 @@ def test_ObtenerPerrosTutor():
         tutor_id = tutoresRepositorio.obtenerTutores(dni = tutor.dni)[0].id
         perro = Perro(tutorid = tutor_id, raza = "Beagle", genero = "Macho",
                       nombreperro = f"Relacion-{uuid4().hex}", color = "Tricolor",
-                      edad = "2", foto = "relacion.jpg")
+                      edad = "Adulto", tamanio = "Mediano", foto = "relacion.jpg")
         perrosServicio.crearPerro(perro)
         perro_id = perrosRepositorio.obtenerPerros(nombre = perro.nombreperro)[0].id
         resultado = perrosServicio.obtenerPerrosTutor(tutor_id)
@@ -195,17 +231,18 @@ def test_EditarPerro():
         tutor_id = tutoresRepositorio.obtenerTutores(dni = tutor.dni)[0].id
         perro = Perro(tutorid = tutor_id, raza = "Boxer", genero = "Macho",
                       nombreperro = f"Editar-{uuid4().hex}", color = "Cafe",
-                      edad = "6", foto = "editar.jpg")
+                      edad = "Adulto", tamanio = "Mediano", foto = "editar.jpg")
         perrosServicio.crearPerro(perro)
         perro_id = perrosRepositorio.obtenerPerros(nombre = perro.nombreperro)[0].id
         perro_editado = Perro(tutorid = tutor_id, raza = "Boxer", genero = "Macho",
                               nombreperro = perro.nombreperro, color = "Blanco",
-                              edad = "7", foto = "editado.jpg")
+                              edad = "Anciano", tamanio = "Grande", foto = "editado.jpg")
         resultado = perrosServicio.editarPerro(perro_editado, perro_id)
         actualizado = perrosRepositorio.buscarPerroId(perro_id)
         assert resultado == {"mensaje":"Perro editado exitosamente"}
         assert actualizado.color == "Blanco"
-        assert actualizado.edad == "7"
+        assert actualizado.edad == "Anciano"
+        assert actualizado.tamanio == "Grande"
 
     finally:
         if perro_id is not None:
@@ -217,7 +254,7 @@ def test_EditarPerro():
 def test_EditarPerroIdInvalido():
     perro = Perro(tutorid = 1, raza = "Mestizo", genero = "Macho",
                   nombreperro = "EditarInvalido", color = "Negro",
-                  edad = "1", foto = "foto.jpg")
+                  edad = "Cachorro", tamanio = "Pequeño", foto = "foto.jpg")
     assert perrosServicio.editarPerro(perro, -1) == {"mensaje":"Perro editado exitosamente"}
     database.conexion.rollback()
 
