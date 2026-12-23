@@ -1,5 +1,31 @@
 const root = document.getElementById("root");
 const toast = document.getElementById("toast");
+const savedTheme = localStorage.getItem("canis-theme");
+const preferredTheme = savedTheme === "dark" || savedTheme === "light"
+  ? savedTheme
+  : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+document.documentElement.dataset.theme = preferredTheme;
+document.body.dataset.theme = preferredTheme;
+document.querySelector('meta[name="theme-color"]')?.setAttribute("content", preferredTheme === "dark" ? "#111915" : "#f5f6f3");
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.body.dataset.theme = theme;
+  localStorage.setItem("canis-theme", theme);
+  document.getElementById("theme-toggle")?.setAttribute("aria-pressed", String(theme === "dark"));
+  document.getElementById("theme-toggle")?.setAttribute("title", theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+  const icon = document.getElementById("theme-icon") || document.getElementById("login-theme-icon");
+  if (icon) icon.textContent = theme === "dark" ? "☀" : "☾";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#111915" : "#f5f6f3");
+  const loginButton = document.getElementById("login-theme-toggle");
+  if (loginButton) {
+    loginButton.setAttribute("aria-pressed", String(theme === "dark"));
+    loginButton.setAttribute("title", theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+    loginButton.querySelector("span:last-child").textContent = `Tema ${theme === "dark" ? "oscuro" : "claro"}`;
+  }
+}
+
 const state = {
   api: localStorage.getItem("canis-api") || "http://127.0.0.1:8000",
   token: sessionStorage.getItem("canis-token"),

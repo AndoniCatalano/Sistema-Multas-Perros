@@ -11,6 +11,7 @@ function loginScreen(message = "") {
         <div class="aside-foot">Sistema de gestión · Área de zoonosis</div>
       </section>
       <section class="login-panel">
+        <button class="theme-toggle login-theme-toggle" id="login-theme-toggle" type="button" aria-label="Cambiar tema" aria-pressed="${document.documentElement.dataset.theme === "dark"}" title="${document.documentElement.dataset.theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}"><span id="login-theme-icon" aria-hidden="true">${document.documentElement.dataset.theme === "dark" ? "☀" : "☾"}</span><span>Tema ${document.documentElement.dataset.theme === "dark" ? "oscuro" : "claro"}</span></button>
         <form id="login-form" class="login-card" autocomplete="off">
           <div class="section-kicker">Acceso al sistema</div>
           <h2>Bienvenido</h2>
@@ -22,6 +23,10 @@ function loginScreen(message = "") {
         </form>
       </section>
     </main>`;
+  document.getElementById("login-theme-toggle").addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+  });
   document.getElementById("login-form").addEventListener("submit", async event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);

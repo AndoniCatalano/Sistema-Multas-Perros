@@ -23,6 +23,7 @@ function showApp(page = state.page) {
         <nav class="nav-list">${nav}${state.user.rol === "ADMIN" ? `<div class="workspace-label">Administración</div><button class="nav-item ${page === "usuarios" ? "active" : ""}" data-nav="usuarios"><span class="nav-icon">♙</span>Usuarios</button>` : ""}</nav>
         <div class="side-bottom">
           <div class="profile"><div class="avatar">${esc((state.user.username || "U").slice(0, 1).toUpperCase())}</div><div><div class="profile-name">${esc(state.user.username)}</div><div class="profile-role">${state.user.rol === "ADMIN" ? "Administrador" : "Operador"}</div></div></div>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema" aria-pressed="${document.documentElement.dataset.theme === "dark"}" title="${document.documentElement.dataset.theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}"><span id="theme-icon" aria-hidden="true">${document.documentElement.dataset.theme === "dark" ? "☀" : "☾"}</span><span>Tema ${document.documentElement.dataset.theme === "dark" ? "oscuro" : "claro"}</span></button>
           <button class="logout" id="logout">↗ &nbsp; Cerrar sesión</button>
         </div>
       </aside>
@@ -32,6 +33,12 @@ function showApp(page = state.page) {
       </main>
     </div>`;
   root.querySelectorAll("[data-nav]").forEach(button => button.addEventListener("click", () => showApp(button.dataset.nav)));
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    const button = document.getElementById("theme-toggle");
+    button.querySelector("span:last-child").textContent = `Tema ${nextTheme === "dark" ? "oscuro" : "claro"}`;
+  });
   document.getElementById("logout").addEventListener("click", () => logout());
   document.getElementById("mobile-menu").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
   loadPage(page);

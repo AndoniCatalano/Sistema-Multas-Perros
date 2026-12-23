@@ -13,8 +13,35 @@
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf2ee;
+  --muted: #a6b1a8;
+  --line: #34443a;
+  --paper: #1d2a22;
+  --canvas: #111915;
+  --green: #83a993;
+  --green-dark: #a4bdae;
+  --green-soft: #293b31;
+  --gold: #d2a85f;
+  --red: #dc8a80;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .login-wrap,
+:root[data-theme="dark"] .login-panel,
+:root[data-theme="dark"] .login-card,
+:root[data-theme="dark"] .app,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .content {
+  background: #111915;
+  color: var(--ink);
+}
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); font-size: 14px; }
+:root[data-theme="dark"] { background: #111915 !important; }
+body[data-theme="dark"] { background: #111915 !important; color: #edf2ee; }
+body[data-theme="light"] { background: #f5f6f3; color: #202922; }
+body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); font-size: 14px; transition: background .18s ease, color .18s ease; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 .login-wrap { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 480px); }
@@ -38,6 +65,15 @@ button { cursor: pointer; }
 .field { display: grid; gap: 7px; margin: 0 0 16px; }
 .field label { color: #505b52; font-size: 12px; font-weight: 650; }
 input, select, textarea { width: 100%; border: 1px solid #dfe4dd; border-radius: 8px; background: #fff; color: var(--ink); padding: 11px 12px; outline: none; transition: border .16s, box-shadow .16s; }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .btn-light,
+:root[data-theme="dark"] .modal-close {
+  background: #25332a;
+  border-color: var(--line);
+  color: var(--ink);
+}
 input:focus, select:focus, textarea:focus { border-color: #779482; box-shadow: 0 0 0 3px #315e4918; }
 input::placeholder, textarea::placeholder { color: #a5ada6; }
 textarea { min-height: 88px; resize: vertical; }
@@ -147,6 +183,56 @@ tbody tr:hover { background: #fbfcfa; }
 .clickable-row:hover { background: #f6f8f5; }
 .mobile-toggle { display: none; border: 0; background: transparent; font-size: 20px; }
 .spinner { color: var(--muted); padding: 22px 0; }
+.theme-toggle { width: 100%; margin: 0 0 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); padding: 9px 10px; display: flex; align-items: center; gap: 9px; font-size: 12px; }
+.theme-toggle:hover { background: var(--green-soft); }
+.theme-toggle span:first-child { width: 19px; font-size: 15px; }
+.login-panel { position: relative; }
+.login-theme-toggle { position: absolute; top: 24px; right: 24px; width: auto; }
+:root[data-theme="dark"] .login-panel,
+:root[data-theme="dark"] .login-card { background: var(--canvas); }
+
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .app,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .content,
+:root[data-theme="dark"] .modal-close,
+:root[data-theme="dark"] .logout:hover,
+:root[data-theme="dark"] .nav-item:hover,
+:root[data-theme="dark"] th,
+:root[data-theme="dark"] tbody tr:hover,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] .badge {
+  background: #17231c;
+}
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .table-wrap,
+:root[data-theme="dark"] .detail-item,
+:root[data-theme="dark"] .query-box,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] td,
+:root[data-theme="dark"] th,
+:root[data-theme="dark"] .brand-mark,
+:root[data-theme="dark"] .avatar,
+:root[data-theme="dark"] .theme-toggle {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] td,
+:root[data-theme="dark"] .top-date,
+:root[data-theme="dark"] .crumb,
+:root[data-theme="dark"] .field label,
+:root[data-theme="dark"] .nav-item,
+:root[data-theme="dark"] .logout,
+:root[data-theme="dark"] .section-kicker {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .nav-item.active,
+:root[data-theme="dark"] .nav-item.active .nav-icon,
+:root[data-theme="dark"] .avatar {
+  color: var(--green-dark);
+}
+
 @media (max-width: 1000px) {
   .toolbar-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .toolbar-form .btn { align-self: end; }
